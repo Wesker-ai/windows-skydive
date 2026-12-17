@@ -27,7 +27,7 @@
     "demo-previews": "node scripts/start.js scripts/demo-previews.js",
     "screenshots": "node scripts/start.js scripts/screenshots.js",
     "costs": "node scripts/costs.js",
-    "test:windows": "node scripts/windows-desktop-test.js",
+    "test:windows": "node scripts/check-windows-desktop.js",
     "build:windows": "electron-builder --win zip --x64 --publish never"
   },
   "build": {
