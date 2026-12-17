@@ -1,6 +1,8 @@
 # Security and privacy
 
-[Report a vulnerability privately on GitHub](https://github.com/saadkamal/opensky/security/advisories/new). Include the version, your desktop setup, steps to reproduce the problem with sample data and the likely impact. Keep keys, recordings, personal screenshots and exploit details out of public issues. Security fixes target the latest release.
+[Report a vulnerability privately on GitHub](https://github.com/Wesker-ai/windows-skydive/security/advisories/new). Include the version, your desktop setup, steps to reproduce the problem with sample data and the likely impact. Keep keys, recordings, personal screenshots and exploit details out of public issues. Security fixes target the latest release.
+
+SkyDesk is a Windows fork of Opensky. Some screens and the shared components below still use the upstream name.
 
 ## Before you let Opensky act
 
@@ -67,7 +69,7 @@ Opening Settings or pressing **Stop** ends sharing. The Google connection keeps 
 
 ## Dependency checks
 
-Run `npm ci` and `npm run audit:deps` from a clean checkout. [CI](.github/workflows/ci.yml) runs the same checks on macOS, Windows and Linux for pull requests and pushes to `main`. It checks the package registry and SHA-512 integrity fields in the lockfile, inspects installed dependencies, runs [npm audit](https://docs.npmjs.com/cli/v11/commands/npm-audit/) including build tools and verifies registry signatures and available attestations. A moderate or higher advisory fails the check. Use `npm audit --omit=dev` to see production packages separately. Electron itself is a development dependency, so check both.
+Run `npm ci` and `npm run audit:deps` from a clean checkout to inspect dependencies. The [Windows workflow](.github/workflows/windows.yml) runs the automated checks, UI tests and package verification on a GitHub-hosted Windows desktop. Audit both runtime and development dependencies because Electron is a development dependency.
 
 Opensky uses NSIS and ZIP for Windows. The packaging tool also declares a peer for Squirrel.Windows, which brings in an older copy of [glob](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g). The project [npm configuration](.npmrc) disables automatic peer installation. `npm ls --all` reports that missing Squirrel peer. The [dependency check](scripts/check-dependencies.js) allows that specific omission and fails on other dependency problems. The [packaging check](scripts/verify-package.js) also rejects build tools such as `glob` in the desktop app.
 
@@ -75,13 +77,11 @@ These checks cover known npm advisories and package integrity. They cannot estab
 
 ## Update checks
 
-**Check for Updates** asks GitHub for public releases. The request contains no commands, settings, API keys, screenshots or audio. GitHub receives your IP address. If you opt into daily checks, Opensky also checks shortly after launch and every 24 hours while running.
-
-Opensky asks before downloading a package and before restarting. The updater checks the file against the SHA-512 digest in the release metadata. Mac updates also require a valid app signature. The Linux AppImage and its digest come from the same GitHub release, so this check alone cannot protect against a compromised release account.
+**Check for Updates** opens this project's GitHub Actions page. SkyDesk does not install upstream updates or poll for new releases in the background. Download preview builds from [Releases](https://github.com/Wesker-ai/windows-skydive/releases). The Windows ZIP is unsigned. Compare its SHA-256 with `SHA256SUMS` before unpacking. Checksums hosted alongside the ZIP cannot protect against a compromised release account.
 
 ## Where keys and settings live
 
-- Opensky ships without provider keys. It encrypts saved keys with Electron’s `safeStorage`. On Linux, it won’t save a key if the only available backend is `basic_text`. You can also use [environment variables](README.md#choose-a-connection).
+- Opensky ships without provider keys. It encrypts saved keys with Electron’s `safeStorage`. On Linux, it won’t save a key if the only available backend is `basic_text`. You can also use [environment variables](UPSTREAM.md#choose-a-connection).
 - On startup, Opensky keeps its provider credentials in the main process and removes variables ending in `_API_KEY` from the environment it passes to other apps. This leaves your shell unchanged. If an app needs its own key, launch it separately.
 - Both OpenRouter connections use the same key. Removing it affects both. TrustedRouter, Vercel AI Gateway, DeepSeek, Google and OpenAI each have their own key.
 - Opensky stores custom instructions and connection preferences in plain text in Electron’s user data directory. Keep secrets out of custom instructions.

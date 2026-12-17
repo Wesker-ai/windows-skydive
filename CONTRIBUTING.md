@@ -1,6 +1,6 @@
-# Contributing to Opensky
+# Contributing to SkyDesk
 
-If a click lands a few pixels off on your display or Opensky cuts you off mid-sentence, I’d like to hear about it. A [bug report](https://github.com/saadkamal/opensky/issues/new?template=bug.yml) with a command I can try is a good place to start.
+[Open an issue](https://github.com/Wesker-ai/windows-skydive/issues/new) for this Windows fork. Include the SkyDesk version, Windows build, display scaling, steps to reproduce and expected behavior. Use sample data. See [security and privacy](SECURITY.md) before sharing logs.
 
 ## Run a local copy
 
@@ -10,8 +10,11 @@ Fork the repository, clone your fork and run these commands with Node.js 24 and 
 npm ci
 npm run check
 npm run smoke
+npm run test:windows
 npm start
 ```
+
+Run the Windows desktop test in an interactive session with the test window in front. It locates a disposable button, cancels one action and verifies a single confirmed click.
 
 The smoke test opens real windows in an isolated profile. It uses a simulated screen and makes no model calls. Run it in a graphical session or use `xvfb-run -a npm run smoke` on a Linux CI host.
 
@@ -40,30 +43,10 @@ Two optional tests contact providers. `npm run test:chatgpt` sends a fixed quest
 - Keep credentials in the main process. Use synthetic images, simulated connections and harmless sample text in tests.
 - Run `npx prettier --write app scripts test package.json` and `npm run check`. For packaging changes, also run `npm run pack` and inspect the unpacked app.
 
-## Update the screenshots and artwork
+## Package and verify the Windows build
 
-Run `npm run screenshots` in a graphical session to capture the README gallery. It uses sample data and captures only Opensky’s own windows. Run `npm run demo-previews` to rebuild both README play buttons from the clean video posters. Set the durations in [the preview script](scripts/demo-previews.js) when replacing a demo. Run `node scripts/shopping-gif.js` with FFmpeg and Arial installed to rebuild the README animation from the published shopping video. Edit the SVG sources and run `npm run assets` to regenerate the artwork, including the [social card](docs/social.png). On your fork, upload the card under **Settings → General → Social preview**.
+Use Node.js 24 on Windows x64 and run `npm run build:windows` from a clean checkout. The build compares packaged sources with the checkout and checks for missing native modules and unexpected files.
 
-## Update the engineering post
+The [Windows workflow](.github/workflows/windows.yml) also launches the extracted executable on a disposable desktop and verifies that the Chinese command 打开记事本 opens Notepad. Keep credentials out of the repository and test fixtures. The preview ZIP is unsigned. The upstream signing scripts refer to the upstream publisher.
 
-Edit the [article](docs/inside-opensky/README.md) and run `npm run post` to rebuild its GitHub Pages copy and charts. The interactive figure reads the [recorded points](docs/benchmarks/README.md) at build time. Check the medians and targets offline with `npm run results`. For a new benchmark, save the original responses and record any scoring corrections separately.
-
-## Package a build
-
-Run `npm run dist -- --publish never` on the OS and architecture you’re targeting. For Linux x64, you can use `npm run dist:linux`. Building on the target OS lets npm install the correct optional Koffi binary.
-
-Each build compares the packaged app and assets with the files in the build directory, including the unpacked GNOME helper and Linux resources. It also checks for unexpected top-level files, common credential filenames and missing native binaries. Build from a clean checkout. A byte match can catch a packaging mistake, but the source and dependencies still need review.
-
-For release checks, use `npm run verify:mac -- path/to/Opensky.zip` on a Mac. For Windows x64 releases, configure the signing identity and run `npm run dist -- --publish never --config.win.forceCodeSigning=true`. Build Setup and the ZIP together. Keep the Microsoft signature on `d3dcompiler_47.dll`. Review the DLL list in `build.win.signExts` on Electron updates.
-
-Before publishing, run `./scripts/verify-windows.ps1 -Path <path>` in PowerShell on Setup, the extracted ZIP directory and the installed directory. Test startup from both packages as a standard user on a clean Windows 11 machine with [Smart App Control enabled](https://learn.microsoft.com/en-us/windows/apps/develop/smart-app-control/test-your-app-with-smart-app-control). Check that setup opens and that Windows records no Code Integrity blocks. Generate checksums and update metadata from the final signed files.
-
-The [release workflow](.github/workflows/verify-downloads.yml) verifies the published checksums. It checks the Mac signatures and notarization tickets. On Windows, it checks signatures and timestamps, compares the installed files with the ZIP, starts both copies, verifies that each loads its own native module and uninstalls the app. Windows Server cannot confirm Windows 11 Smart App Control enforcement. When PowerShell reports a catalog signature for the Microsoft DLL, the verifier uses SignTool from the Windows SDK to check the embedded signature. Linux runs the extracted AppImage and tar.gz on separate virtual X11 displays.
-
-For a pre-release check, run the workflow manually with the release tag, numeric draft ID and either **windows** or **linux**. Only do this for files ready to share. The staging job makes those two files available to repository readers as an Actions artifact for one day. Only that job gets the access GitHub requires to read drafts. It runs no code from the packages or checkout. The launch tests run separately with read-only permissions. Forks should set their publisher in [the verifier](scripts/verify-windows.ps1).
-
-To publish updates, attach the final packages and the matching platform metadata (`latest-mac.yml`, `latest-linux.yml` or `latest.yml`) to the same stable `vX.Y.Z` release. Check filenames, sizes and SHA-512 digests against the final files after signing, notarization and stapling. Update the download links in the main and translated READMEs together.
-
-Keep signing credentials out of the repository. For a fork, change the app ID, branding, publisher and update destinations in [package.json](package.json) and [app/updates.js](app/updates.js) before distributing builds.
-
-Contributions are accepted under the [MIT license](LICENSE).
+Contributions are accepted under the [MIT license](LICENSE). This project retains the attribution to Saad Kamal and Opensky contributors.
