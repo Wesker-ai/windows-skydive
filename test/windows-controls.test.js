@@ -250,7 +250,9 @@ exit 0`,
       stdio: "pipe",
       input: line + "\n",
       encoding: "utf8",
-      timeout: 15_000,
+      // Hosted Windows images can take over 15 seconds to start PowerShell
+      // and its compiler cold. This probe never issues a desktop action.
+      timeout: 60_000,
     });
     assert.equal(
       result.status,
