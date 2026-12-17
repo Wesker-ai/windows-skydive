@@ -31,6 +31,12 @@ jobs:
         run: npm run test:windows
       - name: Build and inspect portable Windows x64 package
         run: npm run build:windows
+      - name: Launch the extracted executable and open Notepad in Chinese
+        shell: powershell
+        timeout-minutes: 3
+        env:
+          SKYDESK_RUNNER: ${{ runner.environment }}
+        run: ./scripts/check-portable.ps1
       - name: Compute package hash
         shell: pwsh
         run: |
