@@ -1,9 +1,9 @@
 {
-  "name": "opensky",
-  "productName": "Opensky",
+  "name": "windows-skydive",
+  "productName": "SkyDesk",
   "version": "0.8.0",
   "private": true,
-  "description": "Control your desktop by voice or text",
+  "description": "Windows voice and screen assistant based on Opensky",
   "author": "Saad Kamal and Opensky contributors",
   "main": "app/main.js",
   "scripts": {
@@ -26,23 +26,19 @@
     "assets": "node scripts/assets.js",
     "demo-previews": "node scripts/start.js scripts/demo-previews.js",
     "screenshots": "node scripts/start.js scripts/screenshots.js",
-    "costs": "node scripts/costs.js"
+    "costs": "node scripts/costs.js",
+    "test:windows": "node scripts/windows-desktop-test.js",
+    "build:windows": "electron-builder --win zip --x64 --publish never"
   },
   "build": {
-    "appId": "app.opensky.desktop",
+    "appId": "ai.wesker.skydesk",
     "files": [
       "app/**",
       "assets/**",
       "!node_modules/@tesseract.js-data/eng/4.0.0/**"
     ],
     "npmRebuild": false,
-    "publish": {
-      "provider": "generic",
-      "url": "https://github.com/saadkamal/opensky/releases/latest/download/",
-      "publisherName": [
-        "Monstar Lab Pte Ltd"
-      ]
-    },
+    "publish": null,
     "mac": {
       "target": [
         "zip",
@@ -84,7 +80,8 @@
         "!node_modules/@tesseract.js-data/eng/4.0.0/**",
         "!node_modules/@koromix/koffi-darwin-*/**",
         "!node_modules/@koromix/koffi-linux-*/**"
-      ]
+      ],
+      "artifactName": "SkyDesk-${version}-win-${arch}.${ext}"
     },
     "icon": "assets/icon.png",
     "afterPack": "./scripts/verify-package.js",
@@ -122,7 +119,7 @@
       "oneClick": true,
       "perMachine": false,
       "packElevateHelper": false,
-      "artifactName": "Opensky-${version}-win-${arch}-Setup.exe"
+      "artifactName": "SkyDesk-${version}-win-${arch}-Setup.exe"
     }
   },
   "devDependencies": {
@@ -143,11 +140,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/saadkamal/opensky.git"
+    "url": "git+https://github.com/Wesker-ai/windows-skydive.git"
   },
-  "homepage": "https://github.com/saadkamal/opensky",
+  "homepage": "https://github.com/Wesker-ai/windows-skydive",
   "bugs": {
-    "url": "https://github.com/saadkamal/opensky/issues"
+    "url": "https://github.com/Wesker-ai/windows-skydive/issues"
   },
   "engines": {
     "node": ">=22.13.0"

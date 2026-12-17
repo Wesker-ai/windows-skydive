@@ -284,6 +284,8 @@ const permissionState = () =>
   );
 const login = new Login({ app });
 const updates = new Updates({
+  manualPage:
+    "https://github.com/Wesker-ai/windows-skydive/actions/workflows/windows.yml",
   tr,
   app,
   dialog,

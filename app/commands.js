@@ -142,12 +142,32 @@ const chineseCommands = (language = "auto") =>
   ["auto", "zh", "zh-Hans", "zh-Hant"].includes(language);
 const arrows = { 左: "left", 右: "right", 上: "up", 下: "down" };
 
+// Only exact app names are accepted. Never forward user text to a shell.
+const windowsNames = new Map([
+  ["记事本", "notepad"],
+  ["記事本", "notepad"],
+  ["文件资源管理器", "files"],
+  ["檔案總管", "files"],
+  ["资源管理器", "files"],
+  ["设置", "settings"],
+  ["設定", "settings"],
+  ["下载文件夹", "downloads"],
+  ["下載資料夾", "downloads"],
+]);
+
 function local(input, language, platform = process.platform) {
   const typed = /^type ([\s\S]+)$/i.exec(input.trimStart());
   if (typed && typed[1].trim()) return { action: "type", text: typed[1] };
   const label = /^label ([\s\S]+)$/i.exec(input.trim());
   if (label) return { action: "label", text: label[1], x: 500, y: 400 };
   if (chineseCommands(language)) {
+    if (platform === "win32") {
+      const open = /^(?:打开|打開|开启|開啟) *([^。！.!\r\n]+)[。！.!]?$/.exec(
+        input.trim(),
+      );
+      const name = open && windowsNames.get(open[1]);
+      if (name) return { action: "open", text: name };
+    }
     if (
       /^(?:打开|打開|开启|開啟) *(?:Google +)?Chrome[。！.!]?$/i.test(
         input.trim(),

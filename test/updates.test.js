@@ -89,7 +89,7 @@ function fixture(answers, overrides = {}) {
     request: async (url) => {
       assert.match(
         url,
-        /^https:\/\/api.github.com\/repos\/saadkamal\/opensky\/releases\?/,
+        /^https:\/\/api.github.com\/repos\/Wesker-ai\/windows-skydive\/releases\?/,
       );
       return Response.json([mac]);
     },
@@ -115,7 +115,7 @@ test("download and restart are separate user choices", async () => {
   assert.equal(engine.autoDownload, false);
   assert.ok(
     events.includes(
-      "https://github.com/saadkamal/opensky/releases/download/v0.10.1/",
+      "https://github.com/Wesker-ai/windows-skydive/releases/download/v0.10.1/",
     ),
   );
   assert.ok(!events.includes("install"));
@@ -167,7 +167,7 @@ test("a source build only opens the official release page", async () => {
   await client.check();
   assert.equal(
     target,
-    "https://github.com/saadkamal/opensky/releases/tag/v0.10.1",
+    "https://github.com/Wesker-ai/windows-skydive/releases/tag/v0.10.1",
   );
   assert.deepEqual(events, ["View release"]);
 });
@@ -285,4 +285,21 @@ test("an updater error while the restart prompt is open invalidates its confirma
   assert.ok(events.includes("View releases"));
   assert.ok(!events.includes("stop"));
   assert.ok(!events.includes("install"));
+});
+
+test("private builds only open the configured workflow on explicit request", async () => {
+  const manualPage =
+    "https://github.com/Wesker-ai/windows-skydive/actions/workflows/windows.yml";
+  const opened = [];
+  const { client } = fixture([], {
+    manualPage,
+    request: () => assert.fail("private builds never poll a public catalog"),
+    shell: { openExternal: (url) => opened.push(url) },
+  });
+  client.schedule(true);
+  assert.equal(client.enabled, false);
+  await client.check(false);
+  assert.deepEqual(opened, []);
+  await client.check();
+  assert.deepEqual(opened, [manualPage]);
 });

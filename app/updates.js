@@ -1,5 +1,5 @@
 const { translate } = require("./i18n");
-const repository = "saadkamal/opensky";
+const repository = "Wesker-ai/windows-skydive";
 const github = "https://github.com/" + repository + "/releases";
 const catalog =
   "https://api.github.com/repos/" + repository + "/releases?per_page=30";
@@ -93,6 +93,7 @@ class Updates {
     Notification,
     busy,
     beforeRestart,
+    manualPage,
     request = fetch,
     platform = process.platform,
     arch = process.arch,
@@ -107,6 +108,7 @@ class Updates {
       Notification,
       busy,
       beforeRestart,
+      manualPage,
       request,
       platform,
       arch,
@@ -118,7 +120,7 @@ class Updates {
   schedule(enabled) {
     clearTimeout(this.launchTimer);
     clearInterval(this.timer);
-    this.enabled = !!enabled && this.app.isPackaged;
+    this.enabled = !this.manualPage && !!enabled && this.app.isPackaged;
     if (!this.enabled) return;
     this.launchTimer = setTimeout(() => this.check(false), 30000);
     this.timer = setInterval(() => this.check(false), day);
@@ -155,6 +157,11 @@ class Updates {
     return !!action && result.response === 0;
   }
   async check(manual = true) {
+    // A private build must never replace itself with an upstream binary.
+    if (this.manualPage) {
+      if (manual) await this.shell.openExternal(this.manualPage);
+      return;
+    }
     if (this.checking) return;
     this.checking = true;
     if (manual) this.progress(this.tr("Checking for updates…"));
